@@ -136,4 +136,29 @@ static inline u64 u64_clamp(u64 value, u64 low, u64 high) {
   return value < low ? low : value > high ? high : value;
 }
 
+static inline comparison_t i8_sign(i8 a) {
+  return a < 0 ? ZN_COMP_LT : a == 0 ? ZN_COMP_EQ : ZN_COMP_GT;
+}
+static inline comparison_t u8_sign(u8 a) {
+  return a < 0 ? ZN_COMP_LT : a == 0 ? ZN_COMP_EQ : ZN_COMP_GT;
+}
+static inline comparison_t i16_sign(i16 a) {
+  return a < 0 ? ZN_COMP_LT : a == 0 ? ZN_COMP_EQ : ZN_COMP_GT;
+}
+static inline comparison_t u16_sign(u16 a) {
+  return a < 0 ? ZN_COMP_LT : a == 0 ? ZN_COMP_EQ : ZN_COMP_GT;
+}
+static inline comparison_t i32_sign(i32 a) {
+  return a < 0 ? ZN_COMP_LT : a == 0 ? ZN_COMP_EQ : ZN_COMP_GT;
+}
+static inline comparison_t u32_sign(u32 a) {
+  return a < 0 ? ZN_COMP_LT : a == 0 ? ZN_COMP_EQ : ZN_COMP_GT;
+}
+static inline comparison_t i64_sign(i64 a) {
+  return a < 0 ? ZN_COMP_LT : a == 0 ? ZN_COMP_EQ : ZN_COMP_GT;
+}
+static inline comparison_t u64_sign(u64 a) {
+  return a < 0 ? ZN_COMP_LT : a == 0 ? ZN_COMP_EQ : ZN_COMP_GT;
+}
+
 #endif

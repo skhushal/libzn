@@ -37,4 +37,23 @@ typedef struct wstr_t {
   usize_t cap;
 } wstr_t;
 
+// strview_t { data: const *u8, len: usize_t }
+typedef struct strview_t {
+  const u8* data;
+  usize_t len;
+} strview_t;
+
+// wstrview_t { data: const *u32, len: usize_t }
+typedef struct wstrview_t {
+  const u32* data;
+  usize_t len;
+} wstrview_t;
+
+// comparison_t { -1, 0, +1 }
+typedef enum comparison_t : i32 {
+  ZN_COMP_LT = -1,
+  ZN_COMP_EQ = 0,
+  ZN_COMP_GT = 1,
+} comparison_t;
+
 #endif

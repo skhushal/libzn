@@ -77,15 +77,18 @@ EXTREME_CFLAGS="
   -Wunsafe-buffer-usage
 "
 
-LDFLAGS="
-  -nostdlib
-  -static
-  -Wl,-e,_start
-  -Wl,-z,noexecstack
-"
+LDFLAGS=""
+if [ "$(uname)" = "Linux" ]; then
+  LDFLAGS="
+    -nostdlib
+    -static
+    -Wl,-e,_start
+    -Wl,-z,noexecstack
+    "
+fi
 
 help() { printf '%s\n'
-  "Usage: ./build.sh <debug|release|extreme|format|clean>"
+  "Usage: ./build.sh <debug|release>"
   ""
   "Commands:"
   " debug     Strict debug compilation"
@@ -111,6 +114,7 @@ TEST_SRC="
   $MODE_CFLAGS \
   $TEST_SRC \
   $LDFLAGS \
+  -o main
 
 
 printf '%s\n' "[DONE]"
