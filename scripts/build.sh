@@ -114,7 +114,7 @@ TEST_SRC="
   $MODE_CFLAGS \
   $TEST_SRC \
   $LDFLAGS \
-  -o main
+  -o main.out
 
 
 printf '%s\n' "[DONE]"
