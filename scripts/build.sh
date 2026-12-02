@@ -78,14 +78,14 @@ EXTREME_CFLAGS="
 "
 
 LDFLAGS=""
-if [ "$(uname)" = "Linux" ]; then
-  LDFLAGS="
-    -nostdlib
-    -static
-    -Wl,-e,_start
-    -Wl,-z,noexecstack
-    "
-fi
+# if [ "$(uname)" = "Linux" ]; then
+#   LDFLAGS="
+#     -nostdlib
+#     -static
+#     -Wl,-e,_start
+#     -Wl,-z,noexecstack
+#     "
+# fi
 
 help() { printf '%s\n'
   "Usage: ./build.sh <debug|release>"
@@ -105,7 +105,8 @@ case "$1" in
 esac
 
 TEST_SRC="
-  src/main.c
+src/main.c
+src/zn/str.c
 "
 
 # shellcheck disable=SC2086

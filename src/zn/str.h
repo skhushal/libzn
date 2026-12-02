@@ -4,7 +4,6 @@
 #include "types.h"
 
 typedef u8 (*u8_map_fn)(u8);
-typedef u8 (*u8_map_fn)(u8);
 typedef u32 (*u32_map_fn)(u32);
 
 void cstr_lower(u8* s);

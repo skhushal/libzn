@@ -7,9 +7,6 @@ static inline u8 u8_lower(u8 c) {
 static inline u32 u32_lower(u32 c) {
   return (c >= 'A' && c <= 'Z') ? c + 32 : c;
 }
-static inline comparison_t i32_sign(i32 a) {
-  return a < 0 ? ZN_COMP_LT : a == 0 ? ZN_COMP_EQ : ZN_COMP_GT;
-}
 
 void cstr_map(u8* s, u8_map_fn f) {
   if(!s || !f) return;
@@ -27,19 +24,20 @@ usize_t cstr_len(const u8* s) {
   while(*tmp++);
   return (usize_t)(tmp - s - 1);
 }
-
 comparison_t cstr_compare(const u8* a, const u8* b) {
+  if(!a && !b) return ZN_COMP_EQ;
+  if(!a) return ZN_COMP_LT;
+  if(!b) return ZN_COMP_GT;
+
   while(*a && *b) {
-    if(*a != *b) return i32_sign((i32)*a - (i32)*b);
+    if(*a != *b) return *a < *b ? ZN_COMP_LT : ZN_COMP_GT;
     a++;
     b++;
   }
-  return i32_sign((i32)*a - (i32)*b);
+  return *a < *b ? ZN_COMP_LT : *a > *b ? ZN_COMP_GT : ZN_COMP_EQ;
 }
-
 bool cstr_equals(const u8* a, const u8* b) {
-  if(a == NULL && b == NULL) return true;
-  if((!a && b) || (a && !b)) return false;
+  if(!a || !b) return a == b;
   while(*a == *b) {
     if(*a == '\0') return true;
     a++;
@@ -48,13 +46,14 @@ bool cstr_equals(const u8* a, const u8* b) {
   return false;
 }
 bool cstr_starts_with(const u8* a, const u8* b) {
-  if((!a || !b)) return false;
-  while(*a == *b) {
-    if(*b == '\0') return true;
+  if(!a || !b) return false;
+  if(*b == '\0') return true;
+
+  while(*a == *b && *b != '\0') {
     a++;
     b++;
   }
-  return false;
+  return *b == '\0';
 }
 bool cstr_ends_with(const u8* a, const u8* b) {
   if(!a || !b) return false;
@@ -63,13 +62,11 @@ bool cstr_ends_with(const u8* a, const u8* b) {
   if(len_b > len_a) return false;
 
   a += (len_a - len_b);
-
-  while(*a == *b) {
-    if(*a == '\0') return true;
+  while(*a != '\0' && *a == *b) {
     a++;
     b++;
   }
-  return false;
+  return *a == *b;
 }
 bool cstr_contains(const u8* a, const u8* b) {
   if(!a || !b) return false;
@@ -97,46 +94,6 @@ void str_map(str_t s, u8_map_fn f) {
 void str_lower(str_t s) {
   str_map(s, u8_lower);
 }
-bool str_equals(strview_t a, strview_t b) {
-  if(a.len != b.len) return false;
-  if(!b.data || !a.data) return false;
-  while(b.len--) {
-    if(*b.data++ != *a.data++) return false;
-  }
-  return true;
-}
-bool str_starts_with(strview_t a, strview_t b) {
-  if(b.len > a.len) return false;
-  if(!b.data || !a.data) return false;
-  while(b.len--) {
-    if(*b.data++ != *a.data++) return false;
-  }
-  return true;
-}
-bool str_ends_with(strview_t a, strview_t b) {
-  if(b.len > a.len) return false;
-  if(!b.data || !a.data) return false;
-  a.data += (a.len - b.len);
-  while(b.len--) {
-    if(*b.data++ != *a.data++) return false;
-  }
-  return true;
-}
-bool str_contains(strview_t a, strview_t b) {
-  if(b.len > a.len) return false;
-  if(b.len == 0) return true;
-  if(!b.data || !a.data) return false;
-
-  usize_t i = 0;
-  while(i <= a.len - b.len) {
-    usize_t j = 0;
-    while(j < b.len && a.data[i + j] == b.data[j]) { j++; }
-    if(j == b.len) return true;
-    i++;
-  }
-  return false;
-}
-
 void wstr_map(wstr_t s, u32_map_fn f) {
   if(!s.data || !f) return;
   while(s.len--) {
@@ -147,42 +104,72 @@ void wstr_map(wstr_t s, u32_map_fn f) {
 void wstr_lower(wstr_t s) {
   wstr_map(s, u32_lower);
 }
-bool wstr_equals(wstrview_t a, wstrview_t b) {
-  if(a.len != b.len) return false;
-  if(!b.data || !a.data) return false;
-  while(b.len--) {
-    if(*b.data++ != *a.data++) return false;
-  }
-  return true;
-}
-bool wstr_starts_with(wstrview_t a, wstrview_t b) {
-  if(b.len > a.len) return false;
-  if(!b.data || !a.data) return false;
-  while(b.len--) {
-    if(*b.data++ != *a.data++) return false;
-  }
-  return true;
-}
-bool wstr_ends_with(wstrview_t a, wstrview_t b) {
-  if(b.len > a.len) return false;
-  if(!b.data || !a.data) return false;
-  a.data += (a.len - b.len);
-  while(b.len--) {
-    if(*b.data++ != *a.data++) return false;
-  }
-  return true;
-}
-bool wstr_contains(wstrview_t a, wstrview_t b) {
-  if(b.len > a.len) return false;
-  if(b.len == 0) return true;
-  if(!b.data || !a.data) return false;
 
-  usize_t i = 0;
-  while(i <= a.len - b.len) {
-    usize_t j = 0;
-    while(j < b.len && a.data[i + j] == b.data[j]) { j++; }
-    if(j == b.len) return true;
-    i++;
+#define ZN_DEFINE_VIEW_OPS(PREFIX, T, VIEW_T)                                                                          \
+  comparison_t PREFIX##_compare(VIEW_T a, VIEW_T b) {                                                                  \
+    usize_t min_len = a.len < b.len ? a.len : b.len;                                                                   \
+    if(min_len > 0) {                                                                                                  \
+      if(!a.data && !b.data) return ZN_COMP_EQ;                                                                        \
+      if(!a.data) return ZN_COMP_LT;                                                                                   \
+      if(!b.data) return ZN_COMP_GT;                                                                                   \
+    }                                                                                                                  \
+    while(min_len--) {                                                                                                 \
+      if(*a.data != *b.data) { return *a.data < *b.data ? ZN_COMP_LT : ZN_COMP_GT; }                                   \
+      a.data++;                                                                                                        \
+      b.data++;                                                                                                        \
+    }                                                                                                                  \
+    return a.len < b.len ? ZN_COMP_LT : a.len > b.len ? ZN_COMP_GT : ZN_COMP_EQ;                                       \
+  }                                                                                                                    \
+                                                                                                                       \
+  bool PREFIX##_equals(VIEW_T a, VIEW_T b) {                                                                           \
+    if(a.len != b.len) return false;                                                                                   \
+    if(a.len == 0) return true;                                                                                        \
+    if(!a.data || !b.data) return false;                                                                               \
+    while(b.len--) {                                                                                                   \
+      if(*b.data++ != *a.data++) return false;                                                                         \
+    }                                                                                                                  \
+    return true;                                                                                                       \
+  }                                                                                                                    \
+                                                                                                                       \
+  bool PREFIX##_starts_with(VIEW_T a, VIEW_T b) {                                                                      \
+    if(b.len > a.len) return false;                                                                                    \
+    if(b.len == 0) return (a.len == 0 || a.data != NULL);                                                              \
+    if(!a.data || !b.data) return false;                                                                               \
+    while(b.len--) {                                                                                                   \
+      if(*b.data++ != *a.data++) return false;                                                                         \
+    }                                                                                                                  \
+    return true;                                                                                                       \
+  }                                                                                                                    \
+                                                                                                                       \
+  bool PREFIX##_ends_with(VIEW_T a, VIEW_T b) {                                                                        \
+    if(b.len > a.len) return false;                                                                                    \
+    if(b.len == 0) return (a.len == 0 || a.data != NULL);                                                              \
+    if(!a.data || !b.data) return false;                                                                               \
+    a.data += (a.len - b.len);                                                                                         \
+    while(b.len--) {                                                                                                   \
+      if(*b.data++ != *a.data++) return false;                                                                         \
+    }                                                                                                                  \
+    return true;                                                                                                       \
+  }                                                                                                                    \
+                                                                                                                       \
+  bool PREFIX##_contains(VIEW_T a, VIEW_T b) {                                                                         \
+    if(b.len > a.len) return false;                                                                                    \
+    if(b.len == 0) return (a.len == 0 || a.data != NULL);                                                              \
+    if(!a.data || !b.data) return false;                                                                               \
+    usize_t max_start = a.len - b.len;                                                                                 \
+    for(usize_t i = 0; i <= max_start; i++) {                                                                          \
+      bool match = true;                                                                                               \
+      for(usize_t j = 0; j < b.len; j++) {                                                                             \
+        if(a.data[i + j] != b.data[j]) {                                                                               \
+          match = false;                                                                                               \
+          break;                                                                                                       \
+        }                                                                                                              \
+      }                                                                                                                \
+      if(match) return true;                                                                                           \
+    }                                                                                                                  \
+    return false;                                                                                                      \
   }
-  return false;
-}
+
+ZN_DEFINE_VIEW_OPS(str, u8, strview_t)
+ZN_DEFINE_VIEW_OPS(wstr, u32, wstrview_t)
+#undef ZN_DEFINE_VIEW_OPS

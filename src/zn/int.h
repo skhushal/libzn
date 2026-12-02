@@ -23,142 +23,45 @@
 #define I64_MAX INT64_MAX
 #define U64_MAX UINT64_MAX
 
-static inline i8 i8_min(i8 a, i8 b) {
-  return a < b ? a : b;
-}
-static inline i8 i8_max(i8 a, i8 b) {
-  return a > b ? a : b;
-}
-static inline i8 i8_clamp(i8 value, i8 low, i8 high) {
-  if(low > high) {
-    i8 temp = low;
-    low = high;
-    high = temp;
+#define ZN_DEFINE_INT_COMMON(PREFIX, T)                                                                                \
+  static inline T PREFIX##_min(T a, T b) {                                                                             \
+    return a < b ? a : b;                                                                                              \
+  }                                                                                                                    \
+  static inline T PREFIX##_max(T a, T b) {                                                                             \
+    return a > b ? a : b;                                                                                              \
+  }                                                                                                                    \
+  static inline T PREFIX##_clamp(T value, T low, T high) {                                                             \
+    if(low > high) {                                                                                                   \
+      T temp = low;                                                                                                    \
+      low = high;                                                                                                      \
+      high = temp;                                                                                                     \
+    }                                                                                                                  \
+    return value < low ? low : value > high ? high : value;                                                            \
   }
-  return value < low ? low : value > high ? high : value;
-}
-static inline u8 u8_min(u8 a, u8 b) {
-  return a < b ? a : b;
-}
-static inline u8 u8_max(u8 a, u8 b) {
-  return a > b ? a : b;
-}
-static inline u8 u8_clamp(u8 value, u8 low, u8 high) {
-  if(low > high) {
-    u8 temp = low;
-    low = high;
-    high = temp;
-  }
-  return value < low ? low : value > high ? high : value;
-}
-static inline i16 i16_min(i16 a, i16 b) {
-  return a < b ? a : b;
-}
-static inline i16 i16_max(i16 a, i16 b) {
-  return a > b ? a : b;
-}
-static inline i16 i16_clamp(i16 value, i16 low, i16 high) {
-  if(low > high) {
-    i16 temp = low;
-    low = high;
-    high = temp;
-  }
-  return value < low ? low : value > high ? high : value;
-}
-static inline u16 u16_min(u16 a, u16 b) {
-  return a < b ? a : b;
-}
-static inline u16 u16_max(u16 a, u16 b) {
-  return a > b ? a : b;
-}
-static inline u16 u16_clamp(u16 value, u16 low, u16 high) {
-  if(low > high) {
-    u16 temp = low;
-    low = high;
-    high = temp;
-  }
-  return value < low ? low : value > high ? high : value;
-}
-static inline i32 i32_min(i32 a, i32 b) {
-  return a < b ? a : b;
-}
-static inline i32 i32_max(i32 a, i32 b) {
-  return a > b ? a : b;
-}
-static inline i32 i32_clamp(i32 value, i32 low, i32 high) {
-  if(low > high) {
-    i32 temp = low;
-    low = high;
-    high = temp;
-  }
-  return value < low ? low : value > high ? high : value;
-}
-static inline u32 u32_min(u32 a, u32 b) {
-  return a < b ? a : b;
-}
-static inline u32 u32_max(u32 a, u32 b) {
-  return a > b ? a : b;
-}
-static inline u32 u32_clamp(u32 value, u32 low, u32 high) {
-  if(low > high) {
-    u32 temp = low;
-    low = high;
-    high = temp;
-  }
-  return value < low ? low : value > high ? high : value;
-}
-static inline i64 i64_min(i64 a, i64 b) {
-  return a < b ? a : b;
-}
-static inline i64 i64_max(i64 a, i64 b) {
-  return a > b ? a : b;
-}
-static inline i64 i64_clamp(i64 value, i64 low, i64 high) {
-  if(low > high) {
-    i64 temp = low;
-    low = high;
-    high = temp;
-  }
-  return value < low ? low : value > high ? high : value;
-}
-static inline u64 u64_min(u64 a, u64 b) {
-  return a < b ? a : b;
-}
-static inline u64 u64_max(u64 a, u64 b) {
-  return a > b ? a : b;
-}
-static inline u64 u64_clamp(u64 value, u64 low, u64 high) {
-  if(low > high) {
-    u64 temp = low;
-    low = high;
-    high = temp;
-  }
-  return value < low ? low : value > high ? high : value;
-}
 
-static inline comparison_t i8_sign(i8 a) {
-  return a < 0 ? ZN_COMP_LT : a == 0 ? ZN_COMP_EQ : ZN_COMP_GT;
-}
-static inline comparison_t u8_sign(u8 a) {
-  return a < 0 ? ZN_COMP_LT : a == 0 ? ZN_COMP_EQ : ZN_COMP_GT;
-}
-static inline comparison_t i16_sign(i16 a) {
-  return a < 0 ? ZN_COMP_LT : a == 0 ? ZN_COMP_EQ : ZN_COMP_GT;
-}
-static inline comparison_t u16_sign(u16 a) {
-  return a < 0 ? ZN_COMP_LT : a == 0 ? ZN_COMP_EQ : ZN_COMP_GT;
-}
-static inline comparison_t i32_sign(i32 a) {
-  return a < 0 ? ZN_COMP_LT : a == 0 ? ZN_COMP_EQ : ZN_COMP_GT;
-}
-static inline comparison_t u32_sign(u32 a) {
-  return a < 0 ? ZN_COMP_LT : a == 0 ? ZN_COMP_EQ : ZN_COMP_GT;
-}
-static inline comparison_t i64_sign(i64 a) {
-  return a < 0 ? ZN_COMP_LT : a == 0 ? ZN_COMP_EQ : ZN_COMP_GT;
-}
-static inline comparison_t u64_sign(u64 a) {
-  return a < 0 ? ZN_COMP_LT : a == 0 ? ZN_COMP_EQ : ZN_COMP_GT;
-}
+#define ZN_DEFINE_SIGNED_OPS(PREFIX, T)                                                                                \
+  ZN_DEFINE_INT_COMMON(PREFIX, T)                                                                                      \
+  static inline comparison_t PREFIX##_sign(T a) {                                                                      \
+    return a < 0 ? ZN_COMP_LT : a == 0 ? ZN_COMP_EQ : ZN_COMP_GT;                                                      \
+  }
+
+#define ZN_DEFINE_UNSIGNED_OPS(PREFIX, T)                                                                              \
+  ZN_DEFINE_INT_COMMON(PREFIX, T)                                                                                      \
+  static inline comparison_t PREFIX##_sign(T a) {                                                                      \
+    return a == 0 ? ZN_COMP_EQ : ZN_COMP_GT;                                                                           \
+  }
+
+ZN_DEFINE_SIGNED_OPS(i8, i8)
+ZN_DEFINE_UNSIGNED_OPS(u8, u8)
+ZN_DEFINE_SIGNED_OPS(i16, i16)
+ZN_DEFINE_UNSIGNED_OPS(u16, u16)
+ZN_DEFINE_SIGNED_OPS(i32, i32)
+ZN_DEFINE_UNSIGNED_OPS(u32, u32)
+ZN_DEFINE_SIGNED_OPS(i64, i64)
+ZN_DEFINE_UNSIGNED_OPS(u64, u64)
+
+#undef ZN_DEFINE_UNSIGNED_OPS
+#undef ZN_DEFINE_SIGNED_OPS
+#undef ZN_DEFINE_INT_COMMON
 
 #endif
